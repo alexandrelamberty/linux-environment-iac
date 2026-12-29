@@ -1,0 +1,6 @@
+---
+# Only what differs from the groups
+software_host:
+  internet:
+    browser:
+      - torbrowser-launcher

@@ -1,0 +1,5 @@
+---
+restore_environment:
+  PBS_REPOSITORY: "{{ restore_job.repository }}"
+  PBS_FINGERPRINT: "{{ restore_job.fingerprint }}"
+  PBS_PASSWORD_FILE: "{{ restore_password_file }}"

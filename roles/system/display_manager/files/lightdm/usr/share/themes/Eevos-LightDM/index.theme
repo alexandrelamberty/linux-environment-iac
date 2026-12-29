@@ -1,0 +1,7 @@
+[X-GNOME-Metatheme]
+Name=Eevos-LightDM
+Type=X-GNOME-Metatheme
+Comment=Dark LightDM greeter theme for eevos dotfiles
+GtkTheme=Eevos-LightDM
+IconTheme=Adwaita
+CursorTheme=Adwaita

@@ -1,0 +1,3 @@
+---
+# Public keys from security.ssh_keys in the inventory. Never a private key.
+ssh_keys_accepted: "{{ security.ssh_keys }}"

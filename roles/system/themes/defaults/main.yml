@@ -1,0 +1,4 @@
+---
+# {icons, gtk, cursor}. These are the defaults of the machine; the dotfiles may
+# choose something else for the user.
+themes: {}

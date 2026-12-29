@@ -1,0 +1,4 @@
+---
+# Lets other machines open a desktop session here. Also allow port 3389 in
+# security.firewall.allowed_ports.
+remote_desktop: false

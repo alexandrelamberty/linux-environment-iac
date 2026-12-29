@@ -1,0 +1,14 @@
+---
+# Radio control: drones, planes and their radios
+software_rc:
+  rc:
+    flight_controller:
+      - betaflight        # FPV and racing
+      - inav              # GPS, planes and long range
+    ground_station: qgroundcontrol    # ArduPilot and PX4
+    radio_transmitter: edgetx-companion
+    radio_link: expresslrs
+    video_stabilizer: gyroflow
+    firmware_flashing:
+      - dfu-util
+      - stlink

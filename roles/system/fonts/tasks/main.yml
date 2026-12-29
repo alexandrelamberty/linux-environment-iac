@@ -1,0 +1,55 @@
+---
+- name: Check the font names
+  ansible.builtin.assert:
+    that: fonts | difference(fonts_catalogue.keys()) | length == 0
+    fail_msg: "Not in the font catalogue: {{ fonts | difference(fonts_catalogue.keys()) | join(', ') }}"
+
+- name: Select the fonts
+  ansible.builtin.set_fact:
+    fonts_from_apt: "{{ (fonts_always + fonts) | unique | map('extract', fonts_catalogue) | selectattr('apt', 'defined') | map(attribute='apt') | list }}"
+    fonts_from_url: "{{ (fonts_always + fonts) | unique | map('extract', fonts_catalogue) | selectattr('url', 'defined') | list }}"
+
+- name: Install the fonts from Debian
+  ansible.builtin.apt:
+    name: "{{ fonts_from_apt + ['fontconfig', 'xz-utils'] }}"
+    state: present
+
+- name: Create a folder for each font
+  ansible.builtin.file:
+    path: "{{ fonts_dir }}/{{ item.name }}"
+    state: directory
+    mode: "0755"
+  loop: "{{ fonts_from_url }}"
+  loop_control:
+    label: "{{ item.name }}"
+  register: fonts_folders
+
+# A trial run does not create the folders, so new fonts cannot be downloaded.
+- name: Download the other fonts
+  ansible.builtin.get_url:
+    url: "{{ item.url }}"
+    dest: "{{ fonts_dir }}/{{ item.name }}/archive.tar.xz"
+    checksum: "{{ item.checksum }}"
+    mode: "0644"
+  loop: >-
+    {{ fonts_folders.results | rejectattr('changed') | map(attribute='item') | list
+       if ansible_check_mode else fonts_from_url }}
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Unpack the four styles of each family
+  ansible.builtin.unarchive:
+    src: "{{ fonts_dir }}/{{ item.name }}/archive.tar.xz"
+    dest: "{{ fonts_dir }}/{{ item.name }}"
+    remote_src: true
+    owner: root
+    group: root
+    extra_opts: [--no-same-owner]
+    include: >-
+      {{ item.families | default([item.name]) | product(['Regular', 'Bold', 'Italic', 'BoldItalic'])
+         | map('join', '-') | map('regex_replace', '$', '.ttf') | list }}
+  loop: "{{ fonts_from_url }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when: not ansible_check_mode
+  notify: Refresh the font cache

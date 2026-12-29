@@ -1,0 +1,11 @@
+Types: deb
+URIs: http://archive.ubuntu.com/ubuntu
+Suites: {{ ansible_distribution_release }} {{ ansible_distribution_release }}-updates {{ ansible_distribution_release }}-backports
+Components: {{ apt_sources_fix_ubuntu_components | join(' ') }}
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+
+Types: deb
+URIs: http://security.ubuntu.com/ubuntu
+Suites: {{ ansible_distribution_release }}-security
+Components: {{ apt_sources_fix_ubuntu_components | join(' ') }}
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg

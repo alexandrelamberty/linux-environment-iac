@@ -1,0 +1,6 @@
+---
+# The job in the inventory list "backup" that uses proxmox-backup-client.
+proxmox_backup_job: "{{ backup | default([]) | selectattr('tool', 'equalto', 'proxmox-backup-client') | first | default({}) }}"
+# Keep it in Ansible Vault. Without it, a password already on the machine stays.
+proxmox_backup_password: "{{ backup_password | default('') }}"
+proxmox_backup_dir: /etc/proxmox-backup-job

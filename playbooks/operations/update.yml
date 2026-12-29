@@ -1,0 +1,8 @@
+---
+- name: Update System Packages
+  hosts:
+    - all
+  become: true
+  roles:
+    - role: update
+      tags: [operations, update]

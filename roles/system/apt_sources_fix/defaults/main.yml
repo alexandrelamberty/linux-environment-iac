@@ -1,0 +1,15 @@
+---
+apt_sources_fix_manage: true
+apt_sources_fix_backup: true
+
+apt_sources_fix_debian_components:
+  - main
+  - contrib
+  - non-free
+  - non-free-firmware
+
+apt_sources_fix_ubuntu_components:
+  - main
+  - restricted
+  - universe
+  - multiverse

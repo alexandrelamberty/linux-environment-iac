@@ -1,0 +1,33 @@
+---
+- name: Check the software lists
+  ansible.builtin.import_tasks: check.yml
+
+- name: Look up the wanted programs
+  ansible.builtin.set_fact:
+    software_programs: "{{ software_wanted | map('extract', software_catalogue) | list }}"
+
+- name: Add repositories
+  ansible.builtin.import_tasks: repositories.yml
+
+- name: Install APT packages
+  ansible.builtin.apt:
+    name: "{{ software_programs | selectattr('apt', 'defined') | map(attribute='apt') | flatten | unique | difference(software_not_yet_known) }}"
+    state: present
+    update_cache: true
+    cache_valid_time: "{{ 0 if software_repositories_changed else 3600 }}"
+
+- name: Install Flatpak applications
+  ansible.builtin.import_tasks: flatpak.yml
+
+- name: Install downloaded packages
+  ansible.builtin.import_tasks: deb.yml
+
+- name: Install programs published as a file
+  ansible.builtin.import_tasks: files.yml
+
+- name: Remove the software named in software_absent
+  ansible.builtin.import_tasks: absent.yml
+  when: software_absent | length > 0
+
+- name: Set up the user
+  ansible.builtin.import_tasks: user.yml

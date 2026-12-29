@@ -1,0 +1,72 @@
+---
+# Every machine
+software_login_shell: /usr/bin/zsh
+
+software_base:
+  desktop:
+    application_launcher: rofi
+    compositor: picom
+    display_manager: lightdm
+    display_protocol: x11
+    display_settings: arandr
+    notification_system: dunst
+    status_bar: polybar
+    window_manager: i3
+  core:
+    document_converter: pandoc
+    document_viewer: zathura
+    file_manager:
+      - ranger
+      - thunar
+    finder: fzf
+    image_viewer: sxiv
+    multiplexer:
+      - tmux
+      - tmux-continuum
+      - tmux-resurrect
+    shell: zsh
+    spreadsheet: sc
+    terminal: alacritty
+  media:
+    audio_player: vlc
+    video_player: mpv
+  development:
+    text_editor: neovim
+    vcs: git
+  internet:
+    vpn: protonvpn
+    browser:
+      - brave
+    news_reader: none
+    communication:
+      email_client: protonmail
+      messaging_apps:
+        - discord
+        - signal-desktop
+        - telegram-desktop
+      p2p_apps:
+        - transmission
+  utilities:
+    backup: proxmox-backup-client
+    bluetooth_manager: blueman
+    calculator: galculator
+    cli_tools:
+      - curl
+    clipboard_manager: xclip
+    color_picker: gpick
+    disk_management: gparted
+    keyring: gnome-keyring
+    network_manager: nmcli
+    password_manager: keepassxc
+    printing: cups
+    remote_desktop_client: remmina
+    screen_key: screenkey
+    screensaver: i3lock
+    screenshot_tool: maim
+    sound_manager: pulsemixer
+    system_info: fastfetch
+    system_monitor: htop
+    volume_control: alsa-utils
+    wallpaper: nitrogen
+    x11_helpers:
+      - unclutter

@@ -1,0 +1,32 @@
+# Managed by Ansible
+[Match]
+Name={{ network_settings.interface }}
+
+[Link]
+MTUBytes={{ network_settings.mtu }}
+ActivationPolicy={{ network_settings.autoconnect | ternary('up', 'manual') }}
+
+[Network]
+DHCP={{ 'ipv4' if network_settings.method == 'dhcp' else 'no' }}
+IPv6AcceptRA={{ (network_settings.ipv6 == 'auto') | ternary('yes', 'no') }}
+LinkLocalAddressing={{ 'ipv6' if network_settings.ipv6 == 'auto' else 'no' }}
+{% if network_settings.method == 'static' %}
+Address={{ network_settings.address }}
+{% if network_settings.gateway %}
+Gateway={{ network_settings.gateway }}
+{% endif %}
+{% endif %}
+{% for server in network_settings.dns_servers %}
+DNS={{ server }}
+{% endfor %}
+{% if network_settings.dns_search %}
+Domains={{ network_settings.dns_search | join(' ') }}
+{% endif %}
+
+[DHCPv4]
+UseDNS={{ network_settings.ignore_auto_dns | ternary('no', 'yes') }}
+UseDomains={{ network_settings.ignore_auto_dns | ternary('no', 'yes') }}
+
+[IPv6AcceptRA]
+UseDNS={{ network_settings.ignore_auto_dns | ternary('no', 'yes') }}
+UseDomains={{ network_settings.ignore_auto_dns | ternary('no', 'yes') }}

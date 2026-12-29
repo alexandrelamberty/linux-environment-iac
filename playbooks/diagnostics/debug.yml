@@ -1,0 +1,13 @@
+---
+- name: Debug System
+  hosts:
+    - all
+  become: true
+  tasks:
+    - name: Show key host facts
+      ansible.builtin.debug:
+        msg:
+          host: "{{ inventory_hostname }}"
+          os_family: "{{ ansible_facts.os_family | default('unknown') }}"
+          distribution: "{{ ansible_facts.distribution | default('unknown') }}"
+          pkg_mgr: "{{ ansible_facts.pkg_mgr | default('unknown') }}"

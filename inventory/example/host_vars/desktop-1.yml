@@ -1,0 +1,14 @@
+---
+# Only what differs from the groups
+remote_desktop: true
+
+security:
+  firewall:
+    allowed_ports:
+      - ssh
+      - "3389"            # Remote desktop
+
+storage:
+  nfs:
+    mounts:
+      - {server: 192.0.2.20, remote_path: /volume1/documents, mount_point: /mnt/documents}

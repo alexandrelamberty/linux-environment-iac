@@ -1,0 +1,5 @@
+---
+fonts: []
+# On every machine, because the dotfiles and the login screen use it.
+fonts_always: [font-iosevka-nerd]
+fonts_dir: /usr/local/share/fonts

@@ -1,0 +1,4 @@
+---
+# Group defaults are recursively merged with host overrides before validation.
+network_defaults: {}
+network: {}

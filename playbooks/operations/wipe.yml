@@ -1,0 +1,59 @@
+---
+- name: Wipe System
+  hosts:
+    - all
+  become: true
+  tasks:
+    - name: Require explicit wipe confirmation
+      ansible.builtin.assert:
+        that:
+          - wipe_confirm | default(false) | bool
+        fail_msg: Set wipe_confirm=true to run wipe playbook.
+
+    - name: Require explicit wipe device path
+      ansible.builtin.assert:
+        that:
+          - wipe_device is defined
+          - wipe_device | string | length > 0
+          - wipe_device is match('^/dev/')
+        fail_msg: "Set wipe_device to the full block device path (example: /dev/sda)."
+
+    - name: Disable swap before wipe
+      ansible.builtin.command: swapoff -a
+      failed_when: false
+      changed_when: false
+
+    - name: Unmount all mountpoints on target device
+      ansible.builtin.shell: |
+        set -o pipefail
+        lsblk -ln -o MOUNTPOINT "{{ wipe_device }}" | awk 'NF' | sort -r | xargs -r -n1 umount
+      args:
+        executable: /bin/bash
+      failed_when: false
+      changed_when: false
+
+    - name: Remove known filesystem signatures
+      ansible.builtin.command: wipefs --all --force "{{ wipe_device }}"
+      changed_when: true
+
+    - name: Zap partition table metadata
+      ansible.builtin.command: sgdisk --zap-all "{{ wipe_device }}"
+      changed_when: true
+
+    - name: Full disk erase (blkdiscard fallback to zero fill)
+      ansible.builtin.shell: |
+        set -o pipefail
+        blkdiscard -f "{{ wipe_device }}" || dd if=/dev/zero of="{{ wipe_device }}" bs=16M status=progress conv=fsync
+      args:
+        executable: /bin/bash
+      changed_when: true
+
+    - name: Flush write buffers
+      ansible.builtin.command: sync
+      changed_when: false
+
+    - name: Reboot after wipe
+      ansible.builtin.reboot:
+        msg: Rebooting after wipe
+        pre_reboot_delay: 10
+      when: wipe_reboot | default(true) | bool

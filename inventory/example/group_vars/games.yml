@@ -1,0 +1,5 @@
+---
+# Machines for games
+software_games:
+  games:
+    launcher: steam

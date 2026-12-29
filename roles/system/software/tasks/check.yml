@@ -1,0 +1,40 @@
+---
+# Runs first in every playbook that installs software and changes nothing.
+- name: Find the software of the groups this machine is in
+  ansible.builtin.set_fact:
+    software_list_names: "{{ query('varnames', '^software_(' ~ (group_names + ['host']) | join('|') ~ ')$') }}"
+
+# Categories such as core.terminal are for the reader; only the names count here.
+- name: Read the programs of this machine
+  ansible.builtin.set_fact:
+    software_wanted: "{{ dict(software_list_names | zip(software_list_names | map('extract', vars))) | software_names | unique | sort }}"
+
+- name: Check the names against the catalogue
+  ansible.builtin.assert:
+    that:
+      - software_wanted | length > 0
+      - software_unknown | length == 0
+      - software_wanted | intersect(software_absent) | length == 0
+    fail_msg: >-
+      {{ 'No software is listed for this machine. Is it in a group?' if software_wanted | length == 0
+         else 'Not in the software catalogue: ' ~ software_unknown | join(', ') if software_unknown | length > 0
+         else 'Both wanted and in software_absent: ' ~ software_wanted | intersect(software_absent) | join(', ') }}
+    quiet: true
+  vars:
+    software_unknown: "{{ (software_wanted + software_absent) | difference(software_catalogue.keys()) }}"
+
+# The command becomes part of a path that software_absent deletes.
+- name: Check the command names of programs published as a file
+  ansible.builtin.assert:
+    that: item.value.file.command | default('') is match(software_command_pattern)
+    fail_msg: "{{ item.key }}: file.command must be a plain lower-case name"
+    quiet: true
+  loop: "{{ software_catalogue | dict2items | selectattr('value.file', 'defined') }}"
+  loop_control:
+    label: "{{ item.key }}"
+
+- name: Collect the dotfiles that belong to the software
+  ansible.builtin.set_fact:
+    software_dotfiles: >-
+      {{ software_wanted | map('extract', software_catalogue) | selectattr('dotfiles', 'defined')
+         | map(attribute='dotfiles') | flatten | unique | sort }}

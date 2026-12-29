@@ -1,0 +1,74 @@
+---
+- name: Check APT source files
+  ansible.builtin.find:
+    paths: /etc/apt
+    patterns:
+      - "*.list"
+      - "*.sources"
+    file_type: file
+    recurse: true
+  register: apt_source_files
+
+- name: Read APT source files
+  ansible.builtin.slurp:
+    src: "{{ item.path }}"
+  loop: "{{ apt_source_files.files }}"
+  register: apt_source_contents
+  when: apt_source_files.matched > 0
+
+- name: Detect active APT sources
+  ansible.builtin.set_fact:
+    apt_sources_have_active_entries: >-
+      {{
+        apt_source_contents.results | default([])
+        | map(attribute='content')
+        | map('b64decode')
+        | join('\n')
+        | regex_search('(?m)^(deb|deb-src|Types:)')
+        is not none
+      }}
+
+- name: Backup existing APT source files
+  ansible.builtin.copy:
+    src: "{{ item.path }}"
+    dest: "{{ item.path }}.bak"
+    remote_src: true
+    mode: preserve
+  loop: "{{ apt_source_files.files }}"
+  when:
+    - apt_sources_fix_backup
+    - apt_source_files.matched > 0
+
+- name: Fail on unsupported OS
+  ansible.builtin.fail:
+    msg: "Unsupported distribution: {{ ansible_distribution }} {{ ansible_distribution_release }}"
+  when: ansible_os_family != "Debian"
+
+- name: Restore Debian APT sources
+  ansible.builtin.template:
+    src: debian.sources.j2
+    dest: /etc/apt/sources.list.d/debian.sources
+    owner: root
+    group: root
+    mode: "0644"
+  when:
+    - apt_sources_fix_manage
+    - not apt_sources_have_active_entries
+    - ansible_distribution == "Debian"
+
+- name: Restore Ubuntu APT sources
+  ansible.builtin.template:
+    src: ubuntu.sources.j2
+    dest: /etc/apt/sources.list.d/ubuntu.sources
+    owner: root
+    group: root
+    mode: "0644"
+  when:
+    - apt_sources_fix_manage
+    - not apt_sources_have_active_entries
+    - ansible_distribution == "Ubuntu"
+
+- name: Update APT cache
+  ansible.builtin.apt:
+    update_cache: true
+  when: not apt_sources_have_active_entries

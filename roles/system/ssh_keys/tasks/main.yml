@@ -1,0 +1,10 @@
+---
+# Adds the keys that may log in. Keys already on the machine are never removed.
+- name: Accept the SSH keys from the inventory
+  ansible.posix.authorized_key:
+    user: "{{ ansible_user }}"
+    key: "{{ item }}"
+    state: present
+  loop: "{{ ssh_keys_accepted }}"
+  loop_control:
+    label: "{{ item.split(' ')[2:] | join(' ') }}"

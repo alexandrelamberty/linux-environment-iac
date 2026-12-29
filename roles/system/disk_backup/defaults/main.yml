@@ -1,0 +1,7 @@
+---
+# Set the partition UUID on a host to back up its projects and videos whenever
+# that disk is connected. Find it with: lsblk -o NAME,FSTYPE,UUID,LABEL
+disk_backup_partition_uuid: ""
+disk_backup_settings:
+  PROJECT_BACKUP_SOURCE: "/home/{{ ansible_user }}/projects"
+  VIDEO_BACKUP_SOURCE: "/home/{{ ansible_user }}/videos"

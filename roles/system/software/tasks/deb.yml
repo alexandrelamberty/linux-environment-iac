@@ -1,0 +1,30 @@
+---
+- name: Read the installed packages
+  ansible.builtin.package_facts:
+    manager: apt
+
+# A version that is already installed stays, even if it is newer or older.
+- name: Select the packages that are missing
+  ansible.builtin.set_fact:
+    software_missing_debs: >-
+      {{ software_programs | selectattr('deb', 'defined') | map(attribute='deb')
+         | rejectattr('package', 'in', ansible_facts.packages) | list }}
+
+- name: Download missing packages
+  ansible.builtin.get_url:
+    url: "{{ item.url }}"
+    dest: "/var/cache/apt/archives/{{ item.package }}-ansible.deb"
+    checksum: "{{ item.checksum }}"
+    mode: "0644"
+  loop: "{{ software_missing_debs }}"
+  loop_control:
+    label: "{{ item.package }}"
+
+- name: Install downloaded packages
+  ansible.builtin.apt:
+    deb: "/var/cache/apt/archives/{{ item.package }}-ansible.deb"
+    state: present
+  loop: "{{ software_missing_debs }}"
+  loop_control:
+    label: "{{ item.package }}"
+  when: not ansible_check_mode

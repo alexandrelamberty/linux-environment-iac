@@ -1,0 +1,12 @@
+# Managed by Ansible
+[Unit]
+Description=Schedule of the backup to Proxmox Backup Server
+
+[Timer]
+OnCalendar={{ proxmox_backup_job.schedule | default('daily') }}
+# Runs at the next start if the machine was off
+Persistent=true
+RandomizedDelaySec=15m
+
+[Install]
+WantedBy=timers.target

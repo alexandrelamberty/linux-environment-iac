@@ -1,0 +1,48 @@
+---
+- name: Require a backup job
+  ansible.builtin.assert:
+    that: restore_job | length > 0
+    fail_msg: This machine has no backup job in the inventory.
+
+- name: List the snapshots
+  ansible.builtin.command:
+    argv: [proxmox-backup-client, snapshot, list, "--ns={{ restore_job.namespace | default('') }}"]
+  environment: "{{ restore_environment }}"
+  register: restore_snapshots
+  changed_when: false
+  when: restore_snapshot | length == 0
+
+- name: Require a snapshot
+  ansible.builtin.assert:
+    that: restore_snapshot | length > 0
+    fail_msg: "Set restore_snapshot to one of these: {{ restore_snapshots.stdout_lines | default([]) }}"
+
+- name: Look at the target folder
+  ansible.builtin.stat:
+    path: "{{ restore_target }}"
+  register: restore_target_folder
+
+- name: Refuse to overwrite an existing folder
+  ansible.builtin.assert:
+    that: not restore_target_folder.stat.exists
+    fail_msg: "{{ restore_target }} already exists. Set restore_target to a new folder."
+
+- name: Create the folder above the target
+  ansible.builtin.file:
+    path: "{{ restore_target | dirname }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Restore the folder
+  ansible.builtin.command:
+    argv:
+      - proxmox-backup-client
+      - restore
+      - "{{ restore_snapshot }}"
+      - "{{ restore_folder }}.pxar"
+      - "{{ restore_target }}"
+      - "--ns={{ restore_job.namespace | default('') }}"
+    creates: "{{ restore_target }}"
+  environment: "{{ restore_environment }}"

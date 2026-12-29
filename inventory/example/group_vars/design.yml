@@ -1,0 +1,13 @@
+---
+# Machines for design work
+software_design:
+  media:
+    editing_tools:
+      audio: audacity
+      image: gimp
+      video: kdenlive
+    graphics:
+      cad: freecad
+      modeling: blender
+      vector: inkscape
+    streaming: obs

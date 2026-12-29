@@ -1,0 +1,59 @@
+---
+- name: Install the backup that runs when a disk is connected
+  when: disk_backup_partition_uuid | default('') | length > 0
+  block:
+    - name: Install rsync
+      ansible.builtin.package:
+        name: rsync
+        state: present
+
+    - name: Install backup scripts
+      ansible.builtin.copy:
+        src: "{{ item }}"
+        dest: "/usr/local/bin/{{ item }}"
+        owner: root
+        group: root
+        mode: "0755"
+      loop:
+        - project-backup.sh
+        - video-backup.sh
+
+    - name: Install backup services
+      ansible.builtin.copy:
+        src: "{{ item }}"
+        dest: "/etc/systemd/system/{{ item }}"
+        owner: root
+        group: root
+        mode: "0644"
+      loop:
+        - project-backup@.service
+        - video-backup@.service
+      notify: Reload systemd
+
+    - name: Create the settings directory
+      ansible.builtin.file:
+        path: /etc/disk-backup
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Write the backup settings
+      ansible.builtin.copy:
+        dest: /etc/disk-backup/backup.env
+        content: |
+          {% for key, value in disk_backup_settings.items() %}
+          {{ key }}={{ value }}
+          {% endfor %}
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Install the udev rule
+      ansible.builtin.template:
+        src: 99-auto-backup.rules.j2
+        dest: /etc/udev/rules.d/99-auto-backup.rules
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Reload udev rules

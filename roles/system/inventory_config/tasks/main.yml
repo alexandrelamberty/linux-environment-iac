@@ -1,0 +1,23 @@
+---
+- name: Validate inventory section mappings
+  ansible.builtin.assert:
+    that:
+      - vars[item] | default({}) is mapping
+    fail_msg: "{{ item }} must be a dictionary; use {} for an empty section."
+    quiet: true
+  loop:
+    - system_defaults
+    - security_defaults
+    - system
+    - security
+
+- name: Merge shared defaults with host settings
+  ansible.builtin.set_fact:
+    system: >-
+      {{ {'timezone': 'Etc/UTC', 'locale': 'en_US.UTF-8'}
+         | combine(system_defaults, recursive=true)
+         | combine(system | default({}), recursive=true) }}
+    security: >-
+      {{ {'ssh_keys': [], 'firewall': {'enable': false, 'allowed_ports': []}}
+         | combine(security_defaults, recursive=true)
+         | combine(security | default({}), recursive=true) }}

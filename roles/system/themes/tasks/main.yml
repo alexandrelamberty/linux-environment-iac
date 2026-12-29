@@ -1,0 +1,38 @@
+---
+- name: Check the theme names
+  ansible.builtin.assert:
+    that: item.value in themes_catalogue[item.key] | default({})
+    fail_msg: "Not in the theme catalogue: {{ item.key }}: {{ item.value }}"
+    quiet: true
+  loop: "{{ themes | dict2items }}"
+
+- name: Install the themes and make them the default
+  when: themes | length > 0
+  block:
+    - name: Install the theme packages
+      ansible.builtin.apt:
+        name: "{{ themes_catalogue[item.key][item.value].package }}"
+        state: present
+      loop: "{{ themes | dict2items }}"
+
+    - name: Create the settings folders
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+      loop:
+        - /etc/gtk-3.0
+        - /etc/gtk-4.0
+
+    - name: Set the default themes
+      ansible.builtin.template:
+        src: settings.ini.j2
+        dest: "{{ item }}/settings.ini"
+        owner: root
+        group: root
+        mode: "0644"
+      loop:
+        - /etc/gtk-3.0
+        - /etc/gtk-4.0

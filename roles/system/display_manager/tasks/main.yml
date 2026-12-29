@@ -1,0 +1,4 @@
+---
+- name: Install display manager
+  ansible.builtin.include_tasks: "{{ display_manager_name }}/install.yml"
+  when: display_manager_name | length > 0

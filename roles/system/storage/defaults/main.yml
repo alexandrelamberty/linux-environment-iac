@@ -1,0 +1,5 @@
+---
+storage: {}
+# Mounts a share when it is first opened, so a machine starts normally when the
+# server is off or the laptop is away.
+storage_nfs_options: _netdev,nofail,x-systemd.automount

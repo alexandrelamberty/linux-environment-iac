@@ -1,0 +1,355 @@
+---
+# Every program this project can install, and where it comes from.
+#
+#   apt:        package names, from Debian or from the repository below
+#   repository: a vendor's APT repository
+#   i386:       true when the packages need 32-bit libraries
+#   flatpak:    an application ID on Flathub
+#   deb:        a file to download when the package is not installed yet
+#   file:       an AppImage, a binary or an archive to download
+#   user_groups: groups that give the user access to the device it needs
+#   dotfiles:   packages of the dotfiles repository to link with it
+#
+# A file needs a command name, a url and a checksum. For an archive, "member" is
+# the program inside it. "title" adds it to the application menu, and "icon"
+# names its icon:
+#
+#   example:
+#     file:
+#       command: example
+#       url: https://example.org/example-1.0.zip
+#       checksum: sha256:...
+#       member: example-1.0/example.AppImage
+#       title: Example
+#     user_groups: [dialout]
+# The only names a command may have, because it becomes a folder that is emptied.
+software_command_pattern: '[a-z0-9][a-z0-9._-]*\Z'
+software_catalogue:
+  # Desktop
+  arandr: {apt: [arandr]}
+  blueman: {apt: [blueman]}
+  dunst: {apt: [dunst], dotfiles: [config/dunst]}
+  gdm: {apt: [gdm3]}
+  gnome-keyring: {apt: [gnome-keyring, libpam-gnome-keyring]}
+  # With what i3 starts: the screen lock, the network icon and the tools its key
+  # bindings call, such as ffmpeg for screen recording
+  i3: {apt: [i3, xss-lock, network-manager-applet, jq, xdotool, brightnessctl, pulseaudio-utils, ffmpeg, libnotify-bin], dotfiles: [config/i3, bin/i3]}
+  i3lock: {apt: [i3lock]}
+  lightdm: {apt: [lightdm, lightdm-gtk-greeter]}
+  nmcli: {apt: [network-manager]}
+  nitrogen: {apt: [nitrogen]}
+  picom: {apt: [picom], dotfiles: [config/picom]}
+  # With what its modules call
+  polybar: {apt: [polybar, jq, pavucontrol, pulseaudio-utils], dotfiles: [config/polybar]}
+  # With what its scratchpad, Wi-Fi and Bluetooth menus call
+  rofi: {apt: [rofi, jq, libnotify-bin, bluez], dotfiles: [config/rofi]}
+  sddm: {apt: [sddm]}
+  unclutter: {apt: [unclutter]}
+  x11: {apt: [xorg]}
+
+  # Terminal
+  alsa-utils: {apt: [alsa-utils]}
+  alacritty: {apt: [alacritty], dotfiles: [config/alacritty]}
+  curl: {apt: [curl]}
+  fastfetch: {apt: [fastfetch]}
+  # With what its searches and previews call
+  fzf: {apt: [fzf, fd-find, bat, ripgrep, tree, jq], dotfiles: [config/fzf]}
+  git: {apt: [git], dotfiles: [config/git]}
+  htop: {apt: [htop]}
+  # The official release, because the configuration needs 0.12 and Debian has
+  # 0.10. With what Telescope, the Git window and Ranger inside Neovim call, and
+  # what builds the parsers (gcc) and downloads the language servers (curl, unzip).
+  # Ranger has its own entry, and so have node and go, which some servers need.
+  neovim:
+    apt: [python3-pynvim, ripgrep, lazygit, gcc, curl, unzip]
+    file:
+      command: nvim
+      url: https://github.com/neovim/neovim/releases/download/v0.12.7/nvim-linux-x86_64.tar.gz
+      checksum: sha256:bb488a65a18b75c4bf35f128ac91b962eab845ba0e89685f33609b70f6090a12
+      member: nvim-linux-x86_64/bin/nvim
+    dotfiles: [config/nvim]
+  pulsemixer: {apt: [pulsemixer]}
+  # With what its previews and its trash key call. Ueberzug draws the pictures.
+  ranger:
+    apt:
+      - ranger
+      - ueberzug
+      - bat
+      - ffmpeg
+      - file
+      - jq
+      - libarchive-tools
+      - librsvg2-bin
+      - mediainfo
+      - poppler-utils
+      - trash-cli
+      - w3m
+    dotfiles: [config/ranger]
+  # With what its popups call and the notification of its copy script
+  tmux: {apt: [tmux, lazygit, xdg-utils, libnotify-bin], dotfiles: [config/tmux, bin/tmux]}
+  # The plugins of Tmux, at a fixed commit, because they publish no recent
+  # release. The Tmux configuration starts them through their command. To update
+  # one, change the commit in the url and the member, and the checksum.
+  tmux-continuum:
+    file:
+      command: tmux-continuum
+      url: https://github.com/tmux-plugins/tmux-continuum/archive/0698e8f4b17d6454c71bf5212895ec055c578da0.tar.gz
+      checksum: sha256:a1b9a2f0715163472ca713679204a1ca55d3f845cf1c659ae04222db3553424f
+      member: tmux-continuum-0698e8f4b17d6454c71bf5212895ec055c578da0/continuum.tmux
+  tmux-resurrect:
+    file:
+      command: tmux-resurrect
+      url: https://github.com/tmux-plugins/tmux-resurrect/archive/cff343cf9e81983d3da0c8562b01616f12e8d548.tar.gz
+      checksum: sha256:9f1dda18554291ee7f8a0f499e2af90bbadc2ebceb7a995bb13b76529fe0c5c9
+      member: tmux-resurrect-cff343cf9e81983d3da0c8562b01616f12e8d548/resurrect.tmux
+  xclip: {apt: [xclip]}
+  zsh: {apt: [zsh], dotfiles: [config/zsh, config/ls]}
+
+  # Files, documents and media
+  cups: {apt: [cups]}
+  galculator: {apt: [galculator]}
+  gparted: {apt: [gparted]}
+  gpick: {apt: [gpick]}
+  maim: {apt: [maim]}
+  mpv: {apt: [mpv, yt-dlp], dotfiles: [config/mpv]}
+  pandoc: {apt: [pandoc]}
+  remmina: {apt: [remmina, remmina-plugin-rdp]}
+  sc: {apt: [sc], dotfiles: [config/sc]}
+  screenkey: {apt: [screenkey]}
+  sxiv: {apt: [sxiv]}
+  thunar: {apt: [thunar]}
+  vlc: {apt: [vlc]}
+  zathura: {apt: [zathura], dotfiles: [config/zathura]}
+
+  # Internet and communication
+  brave:
+    apt: [brave-browser]
+    dotfiles: [config/brave]
+    repository:
+      name: brave-browser-release
+      uris: https://brave-browser-apt-release.s3.brave.com
+      suites: stable
+      components: main
+      signed_by: https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg
+  discord:
+    deb:
+      package: discord
+      url: https://stable.dl2.discordapp.net/distro/app/stable/linux/x64/1.0.177/Discord.deb
+      checksum: sha256:fa63dab2d34a6c45060930816adb97d32d224f6d02c0e3900231fa6352b60e71
+  keepassxc: {apt: [keepassxc]}
+  protonmail:
+    deb:
+      package: proton-mail
+      url: https://proton.me/download/mail/linux/1.17.0/ProtonMail-desktop-beta.deb
+      checksum: sha512:6cd263aca9985fb8dddc8118bcf948f3ac798a72d8035aa0ebce627c41ab91c361f1a053c849a49cdf2a512bd7356bc7ce5529453800028ad785ba69a170f09d
+  signal-desktop:
+    apt: [signal-desktop]
+    repository:
+      name: signal-desktop
+      uris: https://updates.signal.org/desktop/apt
+      suites: xenial
+      components: main
+      signed_by: https://updates.signal.org/desktop/apt/keys.asc
+  slack:
+    deb:
+      package: slack-desktop
+      url: https://downloads.slack-edge.com/desktop-releases/linux/x64/4.53.304/slack-desktop-4.53.304-amd64.deb
+      checksum: sha256:5a454a99a48f062bc54926a1e0316b5984846db43a0bb3c418d4427c5bf6d309
+  telegram-desktop: {flatpak: org.telegram.desktop}
+  tor: {apt: [tor]}
+  # Downloads Tor Browser and keeps it up to date. Debian has it only in contrib.
+  torbrowser-launcher: {flatpak: org.torproject.torbrowser-launcher}
+  transmission: {apt: [transmission]}
+
+  # Development
+  arduino: {apt: [arduino]}
+  c: {apt: [gcc, build-essential]}
+  clang: {apt: [clang]}
+  cloc: {apt: [cloc]}
+  cpp: {apt: [g++, build-essential]}
+  csharp: {apt: [mono-devel]}
+  docker: {apt: [docker.io]}
+  go: {apt: [golang-go]}
+  # Runs the tasks of a Taskfile.yml (taskfile.dev). Debian does not package it.
+  go-task:
+    file:
+      command: task
+      url: https://github.com/go-task/task/releases/download/v3.55.0/task_linux_amd64.tar.gz
+      checksum: sha256:82ed42072d958476ee5da1619366bcc6bff06cc567eb1403e83be3b03a21dd03
+      member: task
+  lua: {apt: [lua5.4, liblua5.4-dev, build-essential]}
+  node: {apt: [nodejs, npm]}
+  # Its own updater cannot write there: to update it, change the version in the
+  # url, and the checksum.
+  postman:
+    file:
+      command: postman
+      url: https://dl.pstmn.io/download/version/12.42.3/linux_64
+      checksum: sha256:3bd63d88a725eef8aa7a9ffde339da18a3af4905ae675eed4eb34deb20d94534
+      member: Postman/Postman
+      title: Postman
+  python: {apt: [python3, python3-pip]}
+  rust: {apt: [rustc, cargo, build-essential]}
+  vscode:
+    apt: [code]
+    repository:
+      name: vscode
+      uris: https://packages.microsoft.com/repos/code
+      suites: stable
+      components: main
+      signed_by: https://packages.microsoft.com/keys/microsoft.asc
+
+  # Design
+  audacity: {apt: [audacity]}
+  blender: {apt: [blender]}
+  freecad: {apt: [freecad]}
+  gimp: {apt: [gimp]}
+  inkscape: {apt: [inkscape]}
+  kdenlive: {apt: [kdenlive]}
+  obs: {apt: [obs-studio]}
+
+  # Games
+  steam: {apt: [steam-installer], i386: true}
+
+  # Radio control: drones, planes and their radios
+  betaflight:
+    deb:
+      package: betaflight
+      url: https://github.com/betaflight/betaflight-app/releases/download/2026.12.2/betaflight-2026.12.2-amd64.deb
+      checksum: sha256:7f570fe81a4602df1e27acb3dbf9cd1bfbabccc6702fc04601593f02d06f0a90
+    user_groups: [dialout, plugdev]
+  dfu-util: {apt: [dfu-util], user_groups: [plugdev]}
+  edgetx-companion:
+    apt: [libfuse2t64]
+    file:
+      command: edgetx-companion
+      url: https://github.com/EdgeTX/edgetx/releases/download/v2.12.6/edgetx-cpn-linux-v2.12.6.zip
+      checksum: sha256:9524a068291b777421f25969bc7cf6c11dccf1ef67cc50ce3696bef9218ff83f
+      member: EdgeTX_Companion_2.12.6-x86_64.AppImage
+      title: EdgeTX Companion
+    user_groups: [dialout, plugdev]
+  expresslrs: {flatpak: org.expresslrs.ExpressLRSConfigurator, user_groups: [dialout]}
+  gyroflow:
+    apt: [libfuse2t64]
+    file:
+      command: gyroflow
+      url: https://github.com/gyroflow/gyroflow/releases/download/v1.7.1/Gyroflow-linux64.AppImage
+      checksum: sha256:492c0bd256a5156ceff4a075393aa393ce42ea3b273a0fa9805b41957410e492
+      title: Gyroflow
+  inav:
+    deb:
+      package: inav-configurator
+      url: https://github.com/iNavFlight/inav-configurator/releases/download/9.1.1/INAV-Configurator_linux_x64_9.1.1.deb
+      checksum: sha256:cf74be8e479224bd89b4703778c088fa1e278d324a9d1ae2cbd176e990cbe113
+    user_groups: [dialout, plugdev]
+  qgroundcontrol:
+    apt: [libfuse2t64]
+    file:
+      command: qgroundcontrol
+      url: https://github.com/mavlink/qgroundcontrol/releases/download/v5.1.5/QGroundControl-x86_64.AppImage
+      checksum: sha256:9a47e4cf269d9e4f897f582f6b19aa7ebf1e9e67c9d68a532a45b541354bc344
+      title: QGroundControl
+    user_groups: [dialout]
+  stlink: {apt: [stlink-tools], user_groups: [plugdev]}
+
+  # Ham radio
+  chirp: {apt: [chirp], user_groups: [dialout]}
+  direwolf: {apt: [direwolf], user_groups: [dialout, audio]}
+  fldigi: {apt: [fldigi], user_groups: [dialout]}
+  flrig: {apt: [flrig], user_groups: [dialout]}
+  hamlib: {apt: [libhamlib-utils], user_groups: [dialout]}
+  js8call: {apt: [js8call], user_groups: [dialout]}
+  klog: {apt: [klog]}
+  pat: {apt: [pat]}
+  qsstv: {apt: [qsstv]}
+  trustedqsl: {apt: [trustedqsl]}
+  voacapl: {apt: [voacapl]}
+  wsjtx: {apt: [wsjtx], user_groups: [dialout]}
+  xastir: {apt: [xastir]}
+
+  # Software defined radio
+  gnuradio: {apt: [gnuradio, gr-osmosdr]}
+  gqrx: {apt: [gqrx-sdr], user_groups: [plugdev]}
+  inspectrum: {apt: [inspectrum]}
+  multimon-ng: {apt: [multimon-ng]}
+  rtl-433: {apt: [rtl-433], user_groups: [plugdev]}
+  rtl-sdr: {apt: [rtl-sdr], user_groups: [plugdev]}
+
+  # Satellites
+  gpredict: {apt: [gpredict]}
+  gr-satellites: {apt: [gr-satellites]}
+  satdump: {apt: [satdump], user_groups: [plugdev]}
+  stellarium: {apt: [stellarium]}
+
+  # 3D printing and laser cutting
+  bcnc: {apt: [bcnc], user_groups: [dialout]}
+  cura: {flatpak: com.ultimaker.cura, user_groups: [dialout]}
+  lightburn:
+    # The last version for Linux; its makers ended Linux support after 1.7.
+    apt: [libfuse2t64]
+    file:
+      command: lightburn
+      url: https://release.lightburnsoftware.com/LightBurn/Release/LightBurn-v1.7.08/LightBurn-Linux64-v1.7.08.AppImage
+      checksum: sha256:206a25a876439083df73831ff0822fb0af0c5f9cd481b1d6b2abf22ef324ab05
+      title: LightBurn
+    user_groups: [dialout]
+  meshlab: {apt: [meshlab]}
+  openscad: {apt: [openscad]}
+  orcaslicer: {flatpak: com.orcaslicer.OrcaSlicer, user_groups: [dialout]}
+  prusa-slicer: {apt: [prusa-slicer], user_groups: [dialout]}
+  rayforge: {flatpak: org.rayforge.rayforge, user_groups: [dialout]}
+
+  # Backup and VPN
+  proxmox-backup-client:
+    apt: [proxmox-backup-client]
+    repository:
+      name: proxmox-backup-client
+      uris: http://download.proxmox.com/debian/pbs-client
+      suites: trixie
+      components: main
+      signed_by: https://enterprise.proxmox.com/debian/proxmox-archive-keyring-trixie.gpg
+  protonvpn:
+    apt: [proton-vpn-gtk-app]
+    repository:
+      name: protonvpn
+      uris: https://repo.protonvpn.com/debian
+      suites: stable
+      components: main
+      signed_by: https://repo.protonvpn.com/debian/public_key.asc
+
+  # AI
+  claude-code:
+    apt: [claude-code]
+    repository:
+      name: claude-code
+      uris: https://downloads.claude.ai/claude-code/apt/stable
+      suites: stable
+      components: main
+      signed_by: https://downloads.claude.ai/keys/claude-code.asc
+  claude-desktop:
+    apt: [claude-desktop]
+    repository:
+      name: claude-desktop
+      uris: https://downloads.claude.ai/claude-desktop/apt/stable
+      suites: stable
+      components: main
+      signed_by: https://downloads.claude.ai/claude-desktop/key.asc
+  # The package adds its own repository, which then updates it.
+  chatgpt:
+    deb:
+      package: chatgpt
+      url: https://persistent.oaistatic.com/codex-app-prod/linux/deb/pool/main/c/chatgpt/chatgpt_26.1218.51550_amd64.deb
+      checksum: sha256:cb236399f84e7c71f5507bf3c5f1bebed5e1d23e69c941ffd336899a00444201
+  codex:
+    file:
+      command: codex
+      url: https://github.com/openai/codex/releases/download/rust-v0.180.0/codex-x86_64-unknown-linux-musl.tar.gz
+      checksum: sha256:5e71d014a798f154f0bf569f7b3b580b6506ddc3981fadbe8c7947c9bb8ea008
+      member: codex-x86_64-unknown-linux-musl
+  opencode:
+    file:
+      command: opencode
+      url: https://github.com/anomalyco/opencode/releases/download/v2.6.7/opencode-linux-x64.tar.gz
+      checksum: sha256:528ca8f31e1260ac12e3a1898227637fec5254fd0286f0b56dbe740b8ba87217
+      member: opencode
+    dotfiles: [config/opencode]

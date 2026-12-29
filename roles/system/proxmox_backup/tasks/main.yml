@@ -1,0 +1,62 @@
+---
+- name: Refuse backup jobs that would silently do nothing
+  ansible.builtin.assert:
+    that:
+      - backup | default([]) | rejectattr('tool', 'equalto', 'proxmox-backup-client') | list | length == 0
+      - backup | default([]) | length <= 1
+    fail_msg: "backup takes one job, with tool: proxmox-backup-client"
+
+- name: Set up the scheduled backup
+  when: proxmox_backup_job | length > 0
+  block:
+    - name: Create the settings folder
+      ansible.builtin.file:
+        path: "{{ proxmox_backup_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Write the backup password
+      ansible.builtin.copy:
+        dest: "{{ proxmox_backup_dir }}/password"
+        content: "{{ proxmox_backup_password }}"
+        owner: root
+        group: root
+        mode: "0600"
+      when: proxmox_backup_password | length > 0
+      no_log: true
+
+    - name: Install the backup service and its schedule
+      ansible.builtin.template:
+        src: "{{ item }}.j2"
+        dest: "/etc/systemd/system/{{ item }}"
+        owner: root
+        group: root
+        mode: "0644"
+      loop:
+        - proxmox-backup-job.service
+        - proxmox-backup-job.timer
+      register: proxmox_backup_units
+
+    - name: Look for the password
+      ansible.builtin.stat:
+        path: "{{ proxmox_backup_dir }}/password"
+      register: proxmox_backup_password_file
+
+    - name: Turn on the schedule
+      ansible.builtin.systemd_service:
+        name: proxmox-backup-job.timer
+        enabled: true
+        state: "{{ 'restarted' if proxmox_backup_units.changed else 'started' }}"
+        daemon_reload: true
+      when:
+        - proxmox_backup_password_file.stat.exists
+        - not ansible_check_mode
+
+    - name: Say that no backup runs without a password
+      ansible.builtin.debug:
+        msg: "NO BACKUP IS RUNNING on {{ inventory_hostname }}: set backup_password in Ansible Vault."
+      when:
+        - not proxmox_backup_password_file.stat.exists
+        - proxmox_backup_password | length == 0

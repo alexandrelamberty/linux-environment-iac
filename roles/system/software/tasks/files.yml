@@ -1,0 +1,113 @@
+---
+# Programs published as one file or an archive. Each one lives in its own
+# folder, with a link in software_link_dir. A new checksum in the catalogue
+# replaces the old version, with nothing left of it.
+- name: Select the programs that come as a file
+  ansible.builtin.set_fact:
+    software_files: "{{ software_programs | selectattr('file', 'defined') | map(attribute='file') | list }}"
+
+# The folder of a program is emptied below, so its path must never be another one.
+- name: Check the folders of these programs
+  ansible.builtin.assert:
+    that:
+      - software_file_dir is match('/[^/]')
+      - item.command | default('') is match(software_command_pattern)
+    fail_msg: >-
+      {{ item.command | default('') | to_json }}: file.command must be a plain lower-case name,
+      and software_file_dir an absolute path
+    quiet: true
+  loop: "{{ software_files }}"
+  loop_control:
+    label: "{{ item.command | default('') }}"
+
+- name: Create the application menu folder
+  ansible.builtin.file:
+    path: "{{ software_menu_dir }}"
+    state: directory
+    mode: "0755"
+  when: software_files | selectattr('title', 'defined') | list | length > 0
+
+- name: Create a folder for each program
+  ansible.builtin.file:
+    path: "{{ software_file_dir }}/{{ item.command }}"
+    state: directory
+    mode: "0755"
+  loop: "{{ software_files }}"
+  loop_control:
+    label: "{{ item.command }}"
+  register: software_folders
+
+# A trial run does not create the folders, so new programs cannot be downloaded.
+- name: Download the files
+  ansible.builtin.get_url:
+    url: "{{ item.url }}"
+    dest: "{{ software_file_dir }}/{{ item.command }}/{{ 'archive' if item.member is defined else 'program' }}"
+    checksum: "{{ item.checksum }}"
+    mode: "{{ '0644' if item.member is defined else '0755' }}"
+  loop: >-
+    {{ software_folders.results | rejectattr('changed') | map(attribute='item') | list
+       if ansible_check_mode else software_files }}
+  loop_control:
+    label: "{{ item.command }}"
+  register: software_downloads
+
+# Only after a download that passed its checksum, so a failed one leaves the
+# installed program as it was.
+- name: Find what the previous version left
+  ansible.builtin.find:
+    paths: "{{ software_file_dir }}/{{ item.item.command }}"
+    excludes: "{{ item.dest | basename }}"
+    file_type: any
+    hidden: true
+  loop: "{{ software_downloads.results | selectattr('changed') }}"
+  loop_control:
+    label: "{{ item.item.command }}"
+  register: software_leftovers
+
+- name: Remove what the previous version left
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: absent
+  loop: "{{ software_leftovers.results | map(attribute='files') | flatten }}"
+  loop_control:
+    label: "{{ item.path }}"
+
+# Also when the program is missing, for example after an interrupted run.
+- name: Unpack the archives
+  ansible.builtin.unarchive:
+    src: "{{ software_file_dir }}/{{ item.item.command }}/archive"
+    dest: "{{ software_file_dir }}/{{ item.item.command }}"
+    remote_src: true
+    creates: "{{ software_file_dir }}/{{ item.item.command }}/{{ item.item.member }}"
+  loop: "{{ software_downloads.results | selectattr('item.member', 'defined') }}"
+  loop_control:
+    label: "{{ item.item.command }}"
+  when: not ansible_check_mode
+
+- name: Make the unpacked programs executable
+  ansible.builtin.file:
+    path: "{{ software_file_dir }}/{{ item.command }}/{{ item.member }}"
+    mode: "0755"
+  loop: "{{ software_files | selectattr('member', 'defined') }}"
+  loop_control:
+    label: "{{ item.command }}"
+  when: not ansible_check_mode
+
+- name: Link the commands
+  ansible.builtin.file:
+    src: "{{ software_file_dir }}/{{ item.command }}/{{ item.member | default('program') }}"
+    dest: "{{ software_link_dir }}/{{ item.command }}"
+    state: link
+    force: "{{ ansible_check_mode }}"
+  loop: "{{ software_files }}"
+  loop_control:
+    label: "{{ item.command }}"
+
+- name: Add the programs with a title to the application menu
+  ansible.builtin.template:
+    src: program.desktop.j2
+    dest: "{{ software_menu_dir }}/{{ item.command }}.desktop"
+    mode: "0644"
+  loop: "{{ software_files | selectattr('title', 'defined') }}"
+  loop_control:
+    label: "{{ item.command }}"

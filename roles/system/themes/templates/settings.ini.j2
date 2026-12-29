@@ -1,0 +1,5 @@
+# Managed by Ansible
+[Settings]
+{% for kind, key in {'gtk': 'gtk-theme-name', 'icons': 'gtk-icon-theme-name', 'cursor': 'gtk-cursor-theme-name'}.items() if themes[kind] is defined %}
+{{ key }}={{ themes_catalogue[kind][themes[kind]].name | default(themes[kind]) }}
+{% endfor %}

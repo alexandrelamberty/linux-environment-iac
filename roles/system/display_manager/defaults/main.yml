@@ -1,0 +1,3 @@
+---
+# Taken from desktop.display_manager in the software of this machine.
+display_manager_name: "{{ ['lightdm', 'sddm', 'gdm'] | intersect(software_wanted) | first | default('') }}"

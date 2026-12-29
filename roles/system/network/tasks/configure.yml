@@ -1,0 +1,60 @@
+---
+- name: Require a supported networking platform
+  ansible.builtin.assert:
+    that:
+      - ansible_os_family == 'Debian'
+      - ansible_service_mgr == 'systemd'
+    fail_msg: Managed networking supports Debian/Ubuntu with systemd.
+
+- name: Inspect running network services before activation
+  ansible.builtin.service_facts:
+  when: network_settings.activate
+
+- name: Prevent activation over a competing backend
+  ansible.builtin.assert:
+    that:
+      - ansible_facts.services[competing_service].state | default('stopped') != 'running'
+    fail_msg: The other networking backend is running. Migrate ownership from a local console before activating this backend.
+  vars:
+    competing_service: "{{ 'systemd-networkd.service' if network_settings.manager == 'nmcli' else 'NetworkManager.service' }}"
+  when: network_settings.activate
+
+- name: Install selected networking packages without starting services
+  ansible.builtin.apt:
+    name: "{{ ['network-manager'] if network_settings.manager == 'nmcli' else ['systemd', 'systemd-resolved'] }}"
+    state: present
+    policy_rc_d: 101
+
+- name: Create managed network configuration directory
+  ansible.builtin.file:
+    path: "{{ '/etc/NetworkManager/system-connections' if network_settings.manager == 'nmcli' else '/etc/systemd/network' }}"
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Write managed network connection
+  ansible.builtin.template:
+    src: "{{ network_settings.manager }}.j2"
+    dest: >-
+      {{ '/etc/NetworkManager/system-connections/10-ansible-' + network_settings.interface + '.nmconnection'
+         if network_settings.manager == 'nmcli'
+         else '/etc/systemd/network/10-ansible-' + network_settings.interface + '.network' }}
+    owner: root
+    group: root
+    mode: "{{ '0600' if network_settings.manager == 'nmcli' else '0644' }}"
+    backup: true
+  register: network_connection_file
+  no_log: "{{ network_settings.type == 'wifi' }}"
+  diff: "{{ network_settings.type != 'wifi' }}"
+
+- name: Explain staged networking
+  ansible.builtin.debug:
+    msg: Network configuration is staged. Set network.activate=true to start services and apply it; existing connection settings are not forcibly reloaded.
+  when: not network_settings.activate
+
+- name: Activate selected networking backend
+  ansible.builtin.include_tasks: "activate-{{ network_settings.manager }}.yml"
+  when:
+    - network_settings.activate
+    - not ansible_check_mode

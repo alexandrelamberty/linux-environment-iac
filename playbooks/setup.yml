@@ -1,0 +1,61 @@
+---
+# Checks every machine first. A mistake in the inventory stops the whole run
+# before anything changes.
+- name: Check the inventory
+  hosts: all
+  gather_facts: false
+  any_errors_fatal: true
+  tags: [always]
+  tasks:
+    - name: Check the software lists
+      ansible.builtin.include_role:
+        name: software
+        tasks_from: check
+        apply:
+          tags: [always]
+      tags: [always]
+
+- name: Set up the system
+  hosts: all
+  become: true
+  pre_tasks:
+    - name: Resolve inventory defaults and host overrides
+      ansible.builtin.include_role:
+        name: inventory_config
+        apply:
+          tags: [always]
+      tags: [always]
+  roles:
+    - role: timezone
+      tags: [setup, timezone]
+    - role: locale
+      tags: [setup, locale]
+    - role: apt_sources_fix
+      tags: [setup, apt]
+    - role: hostname
+      tags: [setup, hostname]
+    - role: ssh_keys
+      tags: [setup, ssh_keys]
+    - role: network
+      tags: [setup, network]
+    - role: software
+      tags: [setup, software]
+    - role: storage
+      tags: [setup, storage]
+    - role: fonts
+      tags: [setup, fonts]
+    - role: themes
+      tags: [setup, themes]
+    - role: display_manager
+      tags: [setup, display_manager]
+    - role: remote_desktop
+      tags: [setup, remote_desktop]
+    - role: proxmox_backup
+      tags: [setup, backup]
+    - role: disk_backup
+      tags: [setup, backup]
+    - role: dotfiles
+      tags: [setup, dotfiles]
+    # Last, so the ports of the services above are known to work first.
+    - role: security
+      tags: [setup, security]

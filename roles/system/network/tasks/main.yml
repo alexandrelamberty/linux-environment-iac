@@ -1,0 +1,23 @@
+---
+- name: Reject obsolete network selectors
+  ansible.builtin.assert:
+    that:
+      - network_configure_static_ip is not defined
+      - network_configure_dns is not defined
+    fail_msg: Use network.manager, network.method, and network.dns_servers; the old networking flags are retired.
+
+- name: Validate network variable mappings
+  ansible.builtin.assert:
+    that:
+      - network_defaults is mapping
+      - network is mapping
+    fail_msg: network_defaults and network must be dictionaries.
+
+- name: Resolve and validate network configuration
+  ansible.builtin.set_fact:
+    network_settings: "{{ network_defaults | combine(network, recursive=true) | network_normalize }}"
+  no_log: "{{ (network.wifi | default({}) | length > 0) or (network_defaults.wifi | default({}) | length > 0) }}"
+
+- name: Configure selected networking backend
+  ansible.builtin.include_tasks: configure.yml
+  when: network_settings.manager != 'unmanaged'

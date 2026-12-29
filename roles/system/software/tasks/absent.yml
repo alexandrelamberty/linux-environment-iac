@@ -1,0 +1,32 @@
+---
+- name: Remove packages
+  ansible.builtin.apt:
+    name: "{{ (software_gone | selectattr('apt', 'defined') | map(attribute='apt') | flatten
+               + software_gone | selectattr('deb', 'defined') | map(attribute='deb.package') | list)
+              | difference(software_programs | selectattr('apt', 'defined') | map(attribute='apt') | flatten) }}"
+    state: absent
+  vars:
+    software_gone: "{{ software_absent | map('extract', software_catalogue) | list }}"
+
+- name: Remove Flatpak applications
+  community.general.flatpak:
+    name: "{{ software_catalogue[item].flatpak }}"
+    state: absent
+  loop: "{{ software_absent }}"
+  when: software_catalogue[item].flatpak is defined
+
+- name: Remove programs published as a file
+  ansible.builtin.file:
+    path: "{{ item.1.folder }}/{{ item.0 }}{{ item.1.suffix }}"
+    state: absent
+  loop: "{{ software_gone_commands | product(software_gone_places) }}"
+  loop_control:
+    label: "{{ item.1.folder }}/{{ item.0 }}{{ item.1.suffix }}"
+  vars:
+    software_gone_commands: >-
+      {{ software_absent | map('extract', software_catalogue) | selectattr('file', 'defined')
+         | map(attribute='file.command') | list }}
+    software_gone_places:
+      - {folder: "{{ software_file_dir }}", suffix: ""}
+      - {folder: "{{ software_link_dir }}", suffix: ""}
+      - {folder: "{{ software_menu_dir }}", suffix: .desktop}

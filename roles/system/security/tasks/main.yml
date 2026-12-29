@@ -1,0 +1,31 @@
+---
+# The firewall. SSH keys have their own role. This role has no defaults for
+# "security": they would hide the shared settings that inventory_config merges.
+
+- name: Install UFW
+  ansible.builtin.package:
+    name: ufw
+    state: present
+  when: security.firewall.enable
+
+- name: Check UFW executable for dry-run support
+  ansible.builtin.stat:
+    path: /usr/sbin/ufw
+  register: security_ufw_executable
+  when: security.firewall.enable
+
+- name: Allow configured UFW ports
+  community.general.ufw:
+    rule: allow
+    port: "{{ item }}"
+  loop: "{{ security.firewall.allowed_ports }}"
+  when:
+    - security.firewall.enable
+    - not ansible_check_mode or security_ufw_executable.stat.exists
+
+- name: Enable UFW
+  community.general.ufw:
+    state: enabled
+  when:
+    - security.firewall.enable
+    - not ansible_check_mode or security_ufw_executable.stat.exists

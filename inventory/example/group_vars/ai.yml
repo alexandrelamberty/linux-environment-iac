@@ -1,0 +1,11 @@
+---
+# AI tools
+software_ai:
+  ai:
+    desktop_app:
+      - claude-desktop
+      - chatgpt           # Includes Codex
+    coding_cli:
+      - opencode
+      - claude-code
+      - codex

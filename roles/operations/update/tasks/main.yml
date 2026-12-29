@@ -1,0 +1,40 @@
+---
+- name: Upgrade the APT packages
+  ansible.builtin.apt:
+    update_cache: true
+    upgrade: "yes"
+
+- name: Clean the package cache
+  ansible.builtin.apt:
+    autoclean: true
+
+- name: Look for Flatpak
+  ansible.builtin.stat:
+    path: /usr/bin/flatpak
+  register: update_flatpak
+
+- name: Update the Flatpak applications
+  ansible.builtin.command: flatpak update --system --noninteractive
+  register: update_flatpak_result
+  changed_when: "'Nothing to do' not in update_flatpak_result.stdout"
+  when: update_flatpak.stat.exists
+
+- name: See whether a reboot is needed
+  ansible.builtin.stat:
+    path: /run/reboot-required
+  register: update_reboot_file
+
+- name: Say that a reboot is needed
+  ansible.builtin.debug:
+    msg: "{{ inventory_hostname }} needs a reboot. Do it yourself, or run: make update REBOOT=yes"
+  when:
+    - update_reboot_file.stat.exists
+    - not update_reboot | bool
+
+- name: Reboot
+  ansible.builtin.reboot:
+    msg: Rebooting after the update
+    pre_reboot_delay: 10
+  when:
+    - update_reboot_file.stat.exists
+    - update_reboot | bool

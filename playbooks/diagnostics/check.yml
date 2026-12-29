@@ -1,0 +1,15 @@
+---
+# Checks the inventory without connecting to a machine or changing anything.
+- name: Check the inventory
+  hosts: all
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Check the software lists
+      ansible.builtin.include_role:
+        name: software
+        tasks_from: check
+
+    - name: Show what each machine gets
+      ansible.builtin.debug:
+        msg: "{{ software_wanted | join(' ') }}"

@@ -1,0 +1,22 @@
+---
+# Machines for software development
+software_dev:
+  development:
+    ide:
+      - vscode
+      - arduino
+    language:
+      - c
+      - clang
+      - cpp
+      - csharp
+      - go
+      - lua
+      - node
+      - python
+      - rust
+    tools:
+      - cloc
+      - docker
+      - go-task
+      - postman

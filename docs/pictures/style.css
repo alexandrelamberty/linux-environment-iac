@@ -1,0 +1,12 @@
+
+/* Added to docs/demo/style.css of the dotfiles, which has the notes and the banner. */
+.banner h1 { top: 88px; font-size: 72px; white-space: nowrap }
+.note p { display: block }
+.window { position: absolute; border: 1px solid var(--foreground-alt); font-size: 22px; line-height: 1.45; background: var(--background) }
+.window header { display: flex; justify-content: space-between; padding: 8px 18px; border-bottom: 1px solid var(--background-alt) }
+.window strong { color: var(--highlight) }
+.window em { font-style: normal; color: var(--foreground-alt) }
+.window pre { margin: 0; padding: 16px 18px; font: inherit }
+.key { color: var(--highlight) }
+.value { color: var(--success) }
+.arrow { position: absolute; font-size: 54px; line-height: 1; color: var(--foreground-alt) }

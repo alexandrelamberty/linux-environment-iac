@@ -1,0 +1,14 @@
+---
+# The Debian package of each theme, and its name when it has changed.
+themes_catalogue:
+  icons:
+    Papirus: {package: papirus-icon-theme}
+    Papirus-Dark: {package: papirus-icon-theme}
+    Adwaita: {package: adwaita-icon-theme}
+  gtk:
+    Adwaita: {package: gnome-themes-extra}
+    Adwaita-dark: {package: gnome-themes-extra}
+  cursor:
+    Adwaita: {package: adwaita-icon-theme}
+    Breeze: {package: breeze-cursor-theme, name: breeze_cursors}
+    Breeze_Snow: {package: breeze-cursor-theme, name: Breeze_Light}

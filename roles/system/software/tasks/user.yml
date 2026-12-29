@@ -1,0 +1,16 @@
+---
+# The new groups count from the next login.
+- name: Give the user access to the devices these programs need
+  ansible.builtin.user:
+    name: "{{ ansible_user }}"
+    groups: "{{ software_user_groups }}"
+    append: true
+  when: software_user_groups | length > 0
+  vars:
+    software_user_groups: "{{ software_programs | selectattr('user_groups', 'defined') | map(attribute='user_groups') | flatten | unique }}"
+
+- name: Set the login shell
+  ansible.builtin.user:
+    name: "{{ ansible_user }}"
+    shell: "{{ software_login_shell }}"
+  when: software_login_shell | length > 0

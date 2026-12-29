@@ -1,0 +1,22 @@
+---
+- name: Install the Flatpak applications
+  when: software_flatpaks | length > 0
+  vars:
+    software_flatpaks: "{{ software_programs | selectattr('flatpak', 'defined') | map(attribute='flatpak') | list }}"
+  block:
+    - name: Install Flatpak
+      ansible.builtin.apt:
+        name: flatpak
+        state: present
+
+    - name: Add the Flathub repository
+      community.general.flatpak_remote:
+        name: flathub
+        state: present
+        flatpakrepo_url: https://dl.flathub.org/repo/flathub.flatpakrepo
+
+    - name: Install applications from Flathub
+      community.general.flatpak:
+        name: "{{ software_flatpaks }}"
+        remote: flathub
+        state: present

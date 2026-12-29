@@ -1,0 +1,12 @@
+---
+# Runs the backup job that setup.yml installed, without waiting for its schedule.
+- name: Back up now
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Run the backup and wait for it
+      ansible.builtin.systemd_service:
+        name: proxmox-backup-job.service
+        state: started
+      when: backup | default([]) | length > 0

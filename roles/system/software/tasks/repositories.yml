@@ -1,0 +1,64 @@
+---
+- name: Install the tool that manages APT repositories
+  ansible.builtin.apt:
+    name: python3-debian
+    state: present
+
+- name: List the vendor repositories
+  ansible.builtin.set_fact:
+    software_with_repository: "{{ software_programs | selectattr('repository', 'defined') | list }}"
+
+# The vendor's own package may have added the repository already, with another
+# file name or key. A second entry would make "apt update" fail.
+- name: Look for repositories that are already there
+  ansible.builtin.find:
+    paths: /etc/apt/sources.list.d
+    patterns: ["*.list", "*.sources"]
+    contains: "^[^#]*{{ item.repository.uris | regex_escape }}"
+  register: software_repository_files
+  loop: "{{ software_with_repository }}"
+  loop_control:
+    label: "{{ item.repository.name }}"
+
+- name: Select the repositories to add
+  ansible.builtin.set_fact:
+    software_missing_repositories: "{{ software_repository_files.results | selectattr('matched', 'equalto', 0) | map(attribute='item') | list }}"
+
+- name: Add missing repositories
+  ansible.builtin.deb822_repository:
+    name: "{{ item.repository.name }}"
+    types: deb
+    uris: "{{ item.repository.uris }}"
+    suites: "{{ item.repository.suites }}"
+    components: "{{ item.repository.components }}"
+    architectures: amd64
+    signed_by: "{{ item.repository.signed_by }}"
+  loop: "{{ software_missing_repositories }}"
+  loop_control:
+    label: "{{ item.repository.name }}"
+
+- name: Read the extra package architectures
+  ansible.builtin.command: dpkg --print-foreign-architectures
+  register: software_architectures
+  changed_when: false
+  check_mode: false
+
+- name: See whether 32-bit packages must be allowed
+  ansible.builtin.set_fact:
+    software_needs_i386: >-
+      {{ software_programs | selectattr('i386', 'defined') | list | length > 0
+         and 'i386' not in software_architectures.stdout_lines }}
+
+- name: Allow 32-bit packages
+  ansible.builtin.command: dpkg --add-architecture i386
+  when: software_needs_i386
+  changed_when: true
+
+- name: Remember what changed
+  ansible.builtin.set_fact:
+    software_repositories_changed: "{{ software_missing_repositories | length > 0 or software_needs_i386 }}"
+    # A trial run does not add repositories, so their packages are not known yet.
+    software_not_yet_known: >-
+      {{ (software_missing_repositories
+          + (software_programs | selectattr('i386', 'defined') | list if software_needs_i386 else []))
+         | map(attribute='apt') | flatten if ansible_check_mode else [] }}

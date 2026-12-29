@@ -1,0 +1,77 @@
+---
+ansible_user: user
+# The key that logs in to the machines, if it is not your default one
+# ansible_ssh_private_key_file: ~/.ssh/id_ed25519
+
+system_defaults:
+  timezone: Europe/Brussels
+  locale: en_US.UTF-8
+
+# Public keys that may log in to every machine. A machine that nobody should log
+# in to sets security.ssh_keys to [] in its own file.
+security_defaults:
+  firewall:
+    enable: true
+    allowed_ports: [ssh]
+  ssh_keys:
+    - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExampleExampleExampleExampleExampleExample00 me@laptop-1
+
+# Backup to Proxmox Backup Server. Put the password in Ansible Vault, as
+# backup_password. Exclude patterns start at the top of each folder.
+backup:
+  - type: system
+    tool: proxmox-backup-client
+    repository: user@pbs@192.0.2.30:datastore
+    fingerprint: "00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00"
+    namespace: computers/laptops
+    schedule: daily
+    folders:
+      home: /home/user
+      etc: /etc
+    exclude:
+      - /.cache
+      - /.config/google-chrome/Default
+      - /.local/share/Steam/steamapps/common
+      - /.steam/debian-installation/steamapps/common
+      - /applications
+      - /downloads
+      - /movies
+      - /music
+      - /roms
+      - /tv-shows
+
+# Private files for ~/.config/secrets, which the dotfiles read. In a real
+# inventory this belongs in Ansible Vault: run "make vault".
+vault_dotfiles_secrets:
+  - name: rofi-links
+    content: |
+      lan | Photos | https://photos.example.org/ | immich
+  - name: environment.zsh
+    content: |
+      export BAO_ADDR="https://vault.example.org"
+      export LLAMACPP_URL="http://192.0.2.10:8081/v1"
+  - name: ssh
+    content: |
+      Host server-1
+        HostName 192.0.2.20
+        User user
+  - name: git
+    content: |
+      [user]
+        email = user@example.org
+  - name: mutt
+    content: |
+      source ~/.config/mutt/accounts/user@example.org
+  - name: private-patterns
+    content: |
+      photos\.example\.org
+
+# For every user and the login screen. Iosevka is always installed.
+fonts:
+  - font-awesome
+  - font-hack-nerd
+
+themes:
+  icons: Papirus
+  gtk: Adwaita-dark
+  cursor: Breeze_Snow

@@ -1,0 +1,23 @@
+# Managed by Ansible
+[Unit]
+Description=Back up this machine to Proxmox Backup Server
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+Environment="PBS_REPOSITORY={{ proxmox_backup_job.repository }}"
+Environment="PBS_FINGERPRINT={{ proxmox_backup_job.fingerprint }}"
+Environment="PBS_PASSWORD_FILE={{ proxmox_backup_dir }}/password"
+ExecStart=/usr/bin/proxmox-backup-client backup \
+{% for name, path in proxmox_backup_job.folders.items() %}
+    "{{ name }}.pxar:{{ path }}" \
+{% endfor %}
+{% for pattern in proxmox_backup_job.exclude | default([]) %}
+    "--exclude={{ pattern }}" \
+{% endfor %}
+    "--ns={{ proxmox_backup_job.namespace | default('') }}" \
+    "--backup-id={{ inventory_hostname }}"
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7

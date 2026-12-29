@@ -1,0 +1,15 @@
+---
+- name: Install SDDM display manager
+  ansible.builtin.package:
+    name: sddm
+    state: present
+
+- name: Install the SDDM configuration and theme
+  ansible.builtin.copy:
+    src: sddm/
+    dest: /
+    owner: root
+    group: root
+    mode: "0644"
+    directory_mode: "0755"
+    backup: true

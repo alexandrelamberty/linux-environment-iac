@@ -1,0 +1,7 @@
+# Created by Ansible from the inventory. Change the inventory, not this file.
+{% for package in (dotfiles_base_packages + dotfiles_extra_packages + software_dotfiles) | unique | sort %}
+{{ package }}
+{% endfor %}
+{% if dotfiles_host_folder.stat.exists %}
+hosts/{{ inventory_hostname }}
+{% endif %}

@@ -1,0 +1,9 @@
+# Editor
+.vscode
+__pycache__/
+
+# Configuration
+
+# Inventory: keep only the example in git
+inventory/*
+!inventory/example/

@@ -1,0 +1,36 @@
+---
+- name: Look for a clone of the dotfiles
+  ansible.builtin.stat:
+    path: "{{ dotfiles_dir }}/.git"
+  register: dotfiles_existing
+
+# The update below resets master to the version on the server, which would drop
+# these commits. One on any branch of the server is safe.
+- name: Look for commits that are only on this machine
+  ansible.builtin.command:
+    argv: [git, log, --ignore-missing, "--format=%h %s", HEAD, refs/heads/master, --not, --remotes]
+    chdir: "{{ dotfiles_dir }}"
+  register: dotfiles_unpushed
+  changed_when: false
+  check_mode: false
+  when: dotfiles_existing.stat.exists
+
+- name: Stop if the update would drop commits
+  ansible.builtin.assert:
+    that: dotfiles_unpushed.stdout_lines | default([]) | length == 0
+    fail_msg: >-
+      {{ dotfiles_dir }} has {{ dotfiles_unpushed.stdout_lines | default([]) | length }} commits that are not
+      on the server. Push them first, then run this again.
+      Newest: {{ dotfiles_unpushed.stdout_lines | default([]) | first | default('') }}
+    quiet: true
+
+# A clone with local changes is left as it is: it is someone's work.
+- name: Clone or update the dotfiles
+  ansible.builtin.git:
+    repo: "{{ dotfiles_repo }}"
+    dest: "{{ dotfiles_dir }}"
+    version: master
+  register: dotfiles_clone
+  failed_when:
+    - dotfiles_clone.failed
+    - "'Local modifications exist' not in (dotfiles_clone.msg | default(''))"

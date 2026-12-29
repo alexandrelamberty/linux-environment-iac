@@ -1,0 +1,34 @@
+# Managed by Ansible
+[connection]
+id={{ network_settings.connection_name | network_keyfile_escape }}
+uuid={{ (inventory_hostname ~ ':' ~ network_settings.interface) | to_uuid }}
+type={{ 'wifi' if network_settings.type == 'wifi' else 'ethernet' }}
+interface-name={{ network_settings.interface }}
+autoconnect={{ network_settings.autoconnect | ternary('true', 'false') }}
+
+[{{ 'wifi' if network_settings.type == 'wifi' else 'ethernet' }}]
+mtu={{ network_settings.mtu }}
+{% if network_settings.type == 'wifi' %}
+mode=infrastructure
+ssid={{ network_settings.wifi.ssid | network_keyfile_escape }}
+
+[wifi-security]
+key-mgmt=wpa-psk
+psk={{ network_settings.wifi.psk | network_keyfile_escape }}
+{% endif %}
+
+[ipv4]
+method={{ 'manual' if network_settings.method == 'static' else 'auto' }}
+{% if network_settings.method == 'static' %}
+address1={{ network_settings.address }}{% if network_settings.gateway %},{{ network_settings.gateway }}{% endif %}
+
+{% endif %}
+dns={{ network_settings.dns_servers | join(';') }}{% if network_settings.dns_servers %};{% endif %}
+
+dns-search={{ network_settings.dns_search | join(';') }}{% if network_settings.dns_search %};{% endif %}
+
+ignore-auto-dns={{ network_settings.ignore_auto_dns | ternary('true', 'false') }}
+
+[ipv6]
+method={{ network_settings.ipv6 }}
+ignore-auto-dns={{ network_settings.ignore_auto_dns | ternary('true', 'false') }}

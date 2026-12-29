@@ -1,0 +1,13 @@
+---
+# Each inventory group names its programs in software_<group>, sorted in
+# categories, for example software_dev in group_vars/dev.yml. One host can add
+# its own.
+software_host: {}
+# Programs to uninstall. Nothing is removed unless it is named here.
+software_absent: []
+# Login shell of the user, or empty to leave it alone.
+software_login_shell: ""
+# Where programs published as a single file or an archive go.
+software_file_dir: /opt/software
+software_link_dir: /usr/local/bin
+software_menu_dir: /usr/local/share/applications

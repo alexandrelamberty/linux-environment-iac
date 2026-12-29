@@ -1,0 +1,8 @@
+---
+# Example: -e restore_snapshot=host/laptop-1/2026-12-27T21:00:00Z
+restore_snapshot: ""
+restore_folder: home
+# A new folder, so a restore never overwrites current files.
+restore_target: "/var/restore/{{ restore_folder }}"
+restore_job: "{{ backup | default([]) | selectattr('tool', 'equalto', 'proxmox-backup-client') | first | default({}) }}"
+restore_password_file: /etc/proxmox-backup-job/password

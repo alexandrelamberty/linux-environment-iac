@@ -1,0 +1,18 @@
+---
+# Base System Configuration
+
+- name: Set hostname
+  ansible.builtin.hostname:
+    name: "{{ system_hostname | default(system.hostname | default(inventory_hostname)) }}"
+
+- name: Configure timezone
+  ansible.builtin.command: timedatectl set-timezone "{{ system.timezone }}"
+  when: ansible_facts.date_time.tz != system.timezone
+  changed_when: false
+
+- name: Set locale
+  ansible.builtin.lineinfile:
+    path: /etc/locale.gen
+    line: "{{ system.locale }} UTF-8"
+    state: present
+  notify: Generate locale

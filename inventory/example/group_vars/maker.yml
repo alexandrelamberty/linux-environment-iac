@@ -1,0 +1,18 @@
+---
+# 3D printing and laser cutting
+software_maker:
+  3d_printing:
+    slicer:
+      - orcaslicer
+      - prusa-slicer
+      - cura
+    modeling:
+      - freecad
+      - openscad
+    mesh_repair: meshlab
+  laser_cutting:
+    control:
+      - lightburn
+      - rayforge          # Maintained on Linux
+    gcode_sender: bcnc
+    drawing: inkscape

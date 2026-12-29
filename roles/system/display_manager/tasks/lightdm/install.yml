@@ -1,0 +1,17 @@
+---
+- name: Install LightDM display manager
+  ansible.builtin.package:
+    name:
+      - lightdm
+      - lightdm-gtk-greeter
+    state: present
+
+- name: Install the LightDM configuration, greeter theme and background
+  ansible.builtin.copy:
+    src: lightdm/
+    dest: /
+    owner: root
+    group: root
+    mode: "0644"
+    directory_mode: "0755"
+    backup: true

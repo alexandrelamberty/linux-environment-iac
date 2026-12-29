@@ -1,0 +1,8 @@
+---
+- name: Restore System
+  hosts:
+    - all
+  become: true
+  roles:
+    - role: restore
+      tags: [operations, restore]

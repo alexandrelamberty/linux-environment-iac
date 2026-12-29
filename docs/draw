@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Write docs/catalogue.md and draw docs/images from the files of this project.
+#
+# Usage: docs/draw programs   write the page with all programs
+#        docs/draw check      fail if that page is out of date
+#        docs/draw images     draw the pictures of the README
+#
+# Only inventory/example is read, never the real inventory. The style and the
+# colours come from the dotfiles, in ~/.dotfiles or the folder in DOTFILES.
+
+set -euo pipefail
+
+usage() { sed -n '4,6s/^# //p' "$0"; }
+
+docs=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+dotfiles=${DOTFILES:-$HOME/.dotfiles}
+# Python must not leave its cache in the repository.
+export PYTHONDONTWRITEBYTECODE=1
+
+images() {
+  local missing=() command browser='' work page name height
+  for command in fc-match pngquant python3; do
+    command -v "$command" >/dev/null || missing+=("$command")
+  done
+  for command in chromium google-chrome; do
+    [[ -n $browser ]] || browser=$(command -v "$command") || true
+  done
+  [[ -n $browser ]] || missing+=(chromium)
+  # The browser has its own HOME, so the font must be installed for every user.
+  [[ $(env -u XDG_DATA_HOME HOME=/nonexistent fc-match -f '%{family}' 'Iosevka Nerd Font Mono') == *'Iosevka Nerd Font Mono'* ]] ||
+    missing+=('Iosevka Nerd Font Mono, in /usr/local/share/fonts')
+  ((${#missing[@]} == 0)) || { printf 'Error: not installed: %s\n' "${missing[*]}" >&2; exit 1; }
+
+  work=$(mktemp -d)
+  # shellcheck disable=SC2064
+  trap "rm -rf -- '$work'" EXIT
+  python3 "$docs/pictures/pictures.py" "$dotfiles" "$work"
+  mkdir -p "$docs/images"
+  for page in "$work"/*.html; do
+    name=$(basename -- "$page" .html)
+    height=$(sed -n 's/^body { width: [0-9]*px; height: \([0-9]*\)px }$/\1/p' "$page")
+    # Its own HOME, because the browser writes some files there.
+    HOME=$work timeout 60 "$browser" --headless --disable-gpu --hide-scrollbars --user-data-dir="$work/browser" \
+      --window-size="1600,$height" --screenshot="$work/out.png" "file://$page" >/dev/null 2>&1 ||
+      { printf 'Error: %s could not draw %s within 60 seconds\n' "$browser" "$name" >&2; exit 1; }
+    # Fewer colours make the files about three times smaller.
+    pngquant --force --speed 1 --output "$docs/images/$name.png" 256 "$work/out.png"
+    printf 'Drew docs/images/%s.png\n' "$name"
+  done
+}
+
+case ${1:-} in
+  programs) python3 "$docs/pictures/programs.py" ;;
+  check) python3 "$docs/pictures/programs.py" --check ;;
+  images) images ;;
+  -h|--help) usage ;;
+  *) usage >&2; exit 2 ;;
+esac

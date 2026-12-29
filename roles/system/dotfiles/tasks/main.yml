@@ -1,0 +1,40 @@
+---
+- name: Install what the dotfiles need
+  ansible.builtin.package:
+    name:
+      - git
+      # Checks each commit in the dotfiles for private data
+      - gitleaks
+      - stow
+    state: present
+
+# Everything below belongs to the user, so it does not run as root.
+- name: Link the dotfiles
+  become: false
+  block:
+    - name: Clone or update the dotfiles
+      ansible.builtin.import_tasks: clone.yml
+
+    - name: Look for settings specific to this host
+      ansible.builtin.stat:
+        path: "{{ dotfiles_dir }}/hosts/{{ inventory_hostname }}"
+      register: dotfiles_host_folder
+
+    - name: Create the profile from the inventory
+      ansible.builtin.template:
+        src: profile.j2
+        dest: "{{ dotfiles_dir }}/profiles/profile"
+        mode: "0644"
+      register: dotfiles_profile
+
+    # Before the links, so that no program starts without its private file.
+    - name: Write the private files
+      ansible.builtin.import_tasks: secrets.yml
+
+    # Stops with the list of files if something is in the way.
+    - name: Link the packages in the profile
+      ansible.builtin.command:
+        cmd: ./install.sh
+        chdir: "{{ dotfiles_dir }}"
+      register: dotfiles_install
+      changed_when: dotfiles_clone.changed or dotfiles_profile.changed

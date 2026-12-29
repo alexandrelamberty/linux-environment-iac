@@ -1,0 +1,23 @@
+---
+- name: Set up the NFS shares
+  when: storage_nfs_mounts | length > 0
+  vars:
+    storage_nfs_mounts: "{{ (storage.nfs | default({})).mounts | default([]) }}"
+  block:
+    - name: Install the NFS client
+      ansible.builtin.apt:
+        name: nfs-common
+        state: present
+
+    - name: List the shares in fstab
+      ansible.posix.mount:
+        path: "{{ item.mount_point }}"
+        src: "{{ item.server }}:{{ item.remote_path }}"
+        fstype: nfs
+        opts: "{{ item.options | default(storage_nfs_options) }}"
+        state: present
+        backup: true
+      loop: "{{ storage_nfs_mounts }}"
+      loop_control:
+        label: "{{ item.mount_point }}"
+      notify: Read the new shares

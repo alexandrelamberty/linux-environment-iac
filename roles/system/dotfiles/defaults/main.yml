@@ -1,0 +1,24 @@
+---
+dotfiles_repo: https://github.com/alexandrelamberty/dotfiles.git
+dotfiles_home: "/home/{{ ansible_user }}"
+dotfiles_dir: "{{ dotfiles_home }}/.dotfiles"
+# Packages every machine links, whatever software it has. The software
+# catalogue adds the packages of each program.
+dotfiles_base_packages:
+  - bin/convert
+  - bin/dev
+  - bin/files
+  - bin/git
+  - bin/launchers
+  - bin/system
+  - bin/utils
+  - bin/video
+  - bin/webcam
+  - data/applications
+  - data/backgrounds
+  - data/icons
+# Packages for one host or group that no program brings.
+dotfiles_extra_packages: []
+# Files written to ~/.config/secrets, as a list of name and content. They come
+# from Ansible Vault, see inventory/example/group_vars/all.yml for their form.
+dotfiles_secrets: "{{ vault_dotfiles_secrets | default([]) }}"

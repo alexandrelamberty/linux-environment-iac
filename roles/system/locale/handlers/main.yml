@@ -1,0 +1,4 @@
+---
+- name: Generate locale
+  ansible.builtin.command: locale-gen
+  changed_when: false

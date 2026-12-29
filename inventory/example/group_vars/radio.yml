@@ -1,0 +1,35 @@
+---
+# Ham radio, software defined radio and satellites
+software_radio:
+  ham:
+    digital_modes:
+      - fldigi            # PSK31, RTTY, CW and more
+      - wsjtx             # FT8 and other weak-signal modes
+      - js8call           # Messages over weak signals
+    radio_control:
+      - flrig
+      - hamlib
+    handheld_programming: chirp
+    aprs:
+      - direwolf          # Modem
+      - xastir            # Map
+    slow_scan_tv: qsstv
+    winlink: pat          # E-mail over radio
+    logbook:
+      - klog
+      - trustedqsl        # Signs contacts for LoTW
+    propagation: voacapl
+  sdr:
+    receiver: gqrx
+    dongle_tools: rtl-sdr
+    toolkit: gnuradio
+    signal_analysis: inspectrum
+    decoder:
+      - multimon-ng       # POCSAG, DTMF, APRS
+      - rtl-433           # Weather stations and sensors
+  satellite:
+    tracking: gpredict
+    decoder:
+      - satdump           # Weather images
+      - gr-satellites     # Amateur telemetry
+    sky_map: stellarium

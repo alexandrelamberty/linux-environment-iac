@@ -1,0 +1,16 @@
+---
+- name: Set up remote desktop
+  when: remote_desktop | bool
+  block:
+    - name: Install XRDP
+      ansible.builtin.apt:
+        name: xrdp
+        state: present
+
+    # XRDP opens the default session of the machine.
+    - name: Start XRDP
+      ansible.builtin.systemd_service:
+        name: xrdp
+        enabled: true
+        state: started
+      when: not ansible_check_mode

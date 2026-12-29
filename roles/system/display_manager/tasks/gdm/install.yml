@@ -1,0 +1,5 @@
+---
+- name: Install GDM display manager
+  ansible.builtin.package:
+    name: gdm3
+    state: present
